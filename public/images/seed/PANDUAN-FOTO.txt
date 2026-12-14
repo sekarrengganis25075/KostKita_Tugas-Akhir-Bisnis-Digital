@@ -1,0 +1,16 @@
+FOTO ASLI KOST
+==============
+Taruh foto asli (jpg / jpeg / png / webp) langsung di folder ini, lalu jalankan:
+
+    php artisan migrate:fresh --seed
+
+Seeder otomatis memakai SEMUA foto di folder ini (diurutkan berdasarkan nama file) dan membagikannya
+ke tiap kost, 3 foto per kost. Semakin banyak foto yang kamu taruh, semakin bervariasi hasilnya
+(disarankan 12-24 foto kamar/kost). Kalau folder ini tidak berisi foto asli, dipakai ilustrasi SVG bawaan.
+
+Foto hero beranda (opsional): simpan sebagai  public/images/hero.jpg  (rasio ~5:4, mis. 1500x1200).
+
+Sumber foto yang aman dipakai:
+  - Foto sendiri dari kost-kostan di Telang (paling realistis untuk demo & laporan).
+  - Unsplash / Pexels (lisensi bebas pakai) - cari "bedroom", "dorm room", "boarding house".
+Hindari mengambil foto dari iklan/akun orang tanpa izin.
