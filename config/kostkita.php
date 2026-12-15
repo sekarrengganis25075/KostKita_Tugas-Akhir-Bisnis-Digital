@@ -17,6 +17,9 @@ return [
     'cancel_free_days'     => 3,     // batal >= 3 hari sebelum masuk: refund dikurangi biaya admin
     'cancel_admin_fee'     => 5000,
 
+    'payout_delay_days'    => 1,     // dana DP dicairkan ke pemilik H+1 setelah tanggal check-in
+    'report_response_hours' => 24,   // admin merespons komplain/laporan maks. 1x24 jam
+
     'max_compare' => 3,
     'max_photos'  => 6,
 

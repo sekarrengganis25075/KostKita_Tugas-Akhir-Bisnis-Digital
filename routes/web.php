@@ -98,6 +98,7 @@ Route::prefix('pemilik')->name('owner.')->middleware(['auth', 'role:owner'])->gr
     Route::post('/booking/{booking}/konfirmasi', [Owner\BookingController::class, 'confirm'])->name('bookings.confirm');
     Route::post('/booking/{booking}/tolak', [Owner\BookingController::class, 'reject'])->name('bookings.reject');
 
+    Route::get('/pencairan', [Owner\PayoutController::class, 'index'])->name('payouts.index');
     Route::get('/paket', [Owner\PlanController::class, 'index'])->name('plans');
     Route::post('/paket', [Owner\PlanController::class, 'subscribe'])->name('plans.subscribe');
 });
@@ -114,6 +115,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     Route::get('/pengguna', [Admin\UserController::class, 'index'])->name('users.index');
     Route::post('/pengguna/{user}/tangguhkan', [Admin\UserController::class, 'toggleSuspend'])->name('users.suspend');
+
+    Route::get('/pencairan', [Admin\PayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/pencairan/{payout}/cairkan', [Admin\PayoutController::class, 'pay'])->name('payouts.pay');
 
     Route::get('/laporan', [Admin\ReportController::class, 'index'])->name('reports.index');
     Route::put('/laporan/{report}', [Admin\ReportController::class, 'update'])->name('reports.update');

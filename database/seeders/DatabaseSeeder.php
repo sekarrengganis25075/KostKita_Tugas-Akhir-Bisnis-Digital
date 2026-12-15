@@ -222,6 +222,7 @@ class DatabaseSeeder extends Seeder
         $book($dimas, $listings['Kost Hasan Premium AC'], 'paid', 'qris', 7);
         $book($salsa, $listings['Kost Aisyah Telang'], 'pending_payment', 'qris', 5);
         $book($rafi, $listings['Kost Zainal Dekat Gerbang'], 'confirmed', 'bri', -10);
+        $book($nurul, $listings['Kost Bu Nur Telang'], 'confirmed', 'dana', 9);
         $book($laila, $listings['Kost Sakinah Telang'], 'cancelled', 'ovo', 20);
         $book($hafidz, $listings['Pondok Hasan Putra'], 'expired', 'qris');
         $book($eka, $listings['Kost Putri Socah Residence'], 'rejected', 'mandiri', 12);
@@ -235,6 +236,15 @@ class DatabaseSeeder extends Seeder
         $nurul->favorites()->attach([$listings['Kost Bu Nur Telang']->id, $listings['Pondok Hasan Putri']->id]);
         $rafi->favorites()->attach([$listings['Kost Pak Budi Sederhana']->id, $listings['Kost Kamal Bahari']->id]);
 
+        // Pencairan dana: tiap booking terkonfirmasi dijadwalkan cair H+1 setelah check-in.
+        // Yang check-in-nya sudah lama contohnya sudah dicairkan, yang baru lewat tanggalnya "siap dicairkan", sisanya "terjadwal".
+        foreach (Booking::where('status', 'confirmed')->get() as $confirmed) {
+            $payout = $svc->schedulePayout($confirmed);
+            if ($confirmed->check_in->lt(now()->subDays(20))) {
+                $payout->update(['status' => 'paid', 'paid_at' => now()->subDays(18), 'reference' => 'TRF-' . strtoupper(substr(md5((string) $payout->id), 0, 8))]);
+            }
+        }
+
         // Laporan (yang pertama harus tetap laporan Dewi)
         Report::create([
             'user_id' => $dewi->id, 'listing_id' => $listings['Kost Kamal Pesisir Campur']->id, 'reason' => 'harga_berbeda',
@@ -244,6 +254,8 @@ class DatabaseSeeder extends Seeder
             'user_id' => $zaki->id, 'listing_id' => $listings['Kost Telang Hemat Campur']->id, 'reason' => 'foto_menyesatkan',
             'detail' => 'Foto kamar di iklan terlihat lebih luas dari kenyataan saat saya survei langsung ke lokasi.',
         ]);
+        // Contoh komplain yang belum ditangani lebih dari 24 jam (muncul sebagai "Terlambat" di panel admin)
+        Report::where('user_id', $zaki->id)->update(['created_at' => now()->subHours(30)]);
         Report::create([
             'user_id' => $putri->id, 'listing_id' => $listings['Kost Kamal Bahari']->id, 'reason' => 'info_tidak_sesuai',
             'detail' => 'Jarak ke kampus tertulis 5 menit, kenyataannya sekitar 10 menit naik motor.',

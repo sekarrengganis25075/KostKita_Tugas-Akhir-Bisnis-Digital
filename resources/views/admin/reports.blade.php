@@ -12,7 +12,13 @@
         <span class="chip chip-{{ $r->booking_id ? 'peach' : 'butter' }}">{{ $r->booking_id ? 'Komplain booking ' . $r->booking?->code : 'Laporan listing' }}</span>
         <span class="chip chip-gray">{{ $r->reason_label }}</span>
       </div>
-      <span class="muted small">{{ $r->created_at->diffForHumans() }}</span>
+      <div class="flex gap-1 items-center wrap">
+        @if($r->status === 'open')
+          @if($r->is_overdue)<span class="chip chip-rose" title="Batas respons {{ config('kostkita.report_response_hours') }} jam"><x-icon name="alert" :size="14"/> Terlambat {{ abs($r->hours_left) }} jam</span>
+          @else<span class="chip chip-{{ $r->hours_left <= 6 ? 'butter' : 'mint' }}">Sisa {{ max(0, $r->hours_left) }} jam</span>@endif
+        @endif
+        <span class="muted small">{{ $r->created_at->diffForHumans() }}</span>
+      </div>
     </div>
     <h3 class="mt-1" style="margin-bottom:.2rem"><a href="{{ route('listings.show', $r->listing) }}" target="_blank" rel="noopener">{{ $r->listing->name }}</a></h3>
     <div class="muted small">Pelapor: {{ $r->reporter->name }} · Pemilik: {{ $r->listing->owner->name }} · Status listing: {{ $r->listing->status_label }}</div>

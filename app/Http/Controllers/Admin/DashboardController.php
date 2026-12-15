@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Listing;
+use App\Models\Payout;
 use App\Models\Report;
 use App\Models\Subscription;
 use App\Models\User;
@@ -38,6 +39,8 @@ class DashboardController extends Controller
                 'commission'    => (int) Booking::where('status', 'confirmed')->sum('commission_amount'),
             ],
             'openReports' => Report::where('status', 'open')->count(),
+            'overdueReports' => Report::where('status', 'open')->where('created_at', '<', now()->subHours((int) config('kostkita.report_response_hours')))->count(),
+            'duePayouts'  => ['count' => Payout::due()->count(), 'amount' => (int) Payout::due()->sum('amount')],
             'series'      => $days->map(fn ($d) => ['date' => $d, 'count' => ($byDay[$d] ?? collect())->count()]),
             'queue'       => Listing::with('owner', 'photos')->where('status', 'pending')->oldest()->take(5)->get(),
         ]);

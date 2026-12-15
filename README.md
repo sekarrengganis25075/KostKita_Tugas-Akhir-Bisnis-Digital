@@ -62,3 +62,9 @@ Jalankan `php artisan migrate:fresh --seed --force` dari komputermu (butuh ekste
 - Lonceng notifikasi, toast notifikasi baru, dan status booking diperbarui otomatis tiap ~8 detik lewat `GET /live` (JSON). Ini polling, bukan WebSocket, sehingga jalan di hosting biasa maupun Vercel.
 - Tombol "Chat pemilik" di halaman booking menyertakan kode booking di pesan WhatsApp.
 - Pembayaran DP tetap lewat web; chat WA hanya untuk koordinasi, bukan untuk bayar.
+
+## Pencairan dana H+1 & batas respons komplain
+- Saat pemilik mengonfirmasi booking, sistem membuat **pencairan** sebesar DP dikurangi komisi, dijadwalkan **H+1 setelah tanggal check-in** (`payout_delay_days` di `config/kostkita.php`). Booking yang dibatalkan otomatis membatalkan pencairan yang belum cair.
+- Pemilik melihatnya di **Pencairan dana** (menu dashboard pemilik). Admin memprosesnya di **Admin > Pencairan dana** dan menekan "Tandai sudah ditransfer" (hanya bisa setelah tanggal H+1 tiba). Transfer uangnya sendiri masih manual; belum ada integrasi bank.
+- Komplain dan laporan yang belum ditangani lebih dari **24 jam** (`report_response_hours`) diberi label "Terlambat" di panel admin dan dihitung di ringkasan admin.
+- Tabel baru `payouts`: jalankan `php artisan migrate:fresh --seed` (atau `php artisan migrate` untuk menambah tabelnya saja).

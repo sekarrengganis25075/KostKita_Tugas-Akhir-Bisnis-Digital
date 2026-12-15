@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\Payout;
 use App\Models\Listing;
 use App\Models\User;
 use App\Notifications\GeneralNotice;
@@ -111,6 +112,7 @@ class BookingService
         DB::transaction(function () use ($booking, $listing, $note) {
             $booking->update(['status' => 'confirmed', 'owner_note' => $note, 'responded_at' => now()]);
             $listing->decrement('available_rooms');
+            $this->schedulePayout($booking);
         });
 
         $booking->student->notify(new GeneralNotice(
@@ -183,6 +185,9 @@ class BookingService
                 'refund_amount' => $refund,
                 'refunded_at'   => $refund ? now() : null,
             ]);
+
+            // Dana yang belum dicairkan ke pemilik ikut dibatalkan.
+            Payout::where('booking_id', $booking->id)->where('status', 'scheduled')->update(['status' => 'cancelled']);
         });
 
         if ($wasPaid) {
@@ -193,6 +198,46 @@ class BookingService
                 'butter'
             ));
         }
+    }
+
+    /** Jadwalkan pencairan DP ke pemilik: H+1 setelah check-in, dikurangi komisi. Aman dipanggil berulang. */
+    public function schedulePayout(Booking $booking): Payout
+    {
+        $booking->loadMissing('listing');
+
+        return Payout::firstOrCreate(
+            ['booking_id' => $booking->id],
+            [
+                'user_id'    => $booking->listing->user_id,
+                'amount'     => max(0, (int) $booking->dp_amount - (int) $booking->commission_amount),
+                'commission' => (int) $booking->commission_amount,
+                'due_date'   => $booking->check_in->copy()->addDays((int) config('kostkita.payout_delay_days')),
+                'status'     => 'scheduled',
+            ]
+        );
+    }
+
+    /** Admin menandai dana sudah ditransfer ke pemilik. Hanya boleh setelah tanggal H+1 tiba. */
+    public function markPayoutPaid(Payout $payout, ?string $reference = null): void
+    {
+        if ($payout->status === 'paid') {
+            throw new DomainException('Pencairan ini sudah ditandai selesai.');
+        }
+        if (! $payout->isDue()) {
+            throw new DomainException($payout->status === 'cancelled'
+                ? 'Pencairan ini dibatalkan karena booking dibatalkan.'
+                : 'Belum waktunya dicairkan. Jadwal: ' . $payout->due_date->translatedFormat('d M Y') . '.');
+        }
+
+        $payout->update(['status' => 'paid', 'paid_at' => now(), 'reference' => $reference]);
+        $payout->loadMissing('owner', 'booking.listing');
+
+        $payout->owner->notify(new GeneralNotice(
+            'Dana booking sudah dicairkan',
+            Format::rupiah($payout->amount) . " untuk booking {$payout->booking->code} ({$payout->booking->listing->name}) sudah ditransfer.",
+            route('owner.payouts.index'),
+            'mint'
+        ));
     }
 
     /** Dijalankan scheduler & saat halaman booking dibuka. */

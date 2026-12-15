@@ -16,7 +16,8 @@ class ReportController extends Controller
 
         $reports = Report::with('reporter', 'listing.owner', 'booking')
             ->when(in_array($status, ['open', 'resolved', 'dismissed'], true), fn ($q) => $q->where('status', $status))
-            ->latest()->paginate(10)->withQueryString();
+            ->when($status === 'open', fn ($q) => $q->oldest(), fn ($q) => $q->latest())   // yang terbuka: paling lama (paling mendesak) di atas
+            ->paginate(10)->withQueryString();
 
         return view('admin.reports', ['reports' => $reports, 'status' => $status]);
     }
