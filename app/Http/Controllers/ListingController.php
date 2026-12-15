@@ -108,9 +108,20 @@ class ListingController extends Controller
     }
 
     /** Catat klik "Hubungi" lalu arahkan ke WhatsApp pemilik. Hanya untuk pengguna yang sudah masuk. */
-    public function contact(Listing $listing): RedirectResponse
+    /** WhatsApp pemilik hanya dibuka setelah pemilik mengonfirmasi booking mahasiswa. */
+    public function contact(Request $request, Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'active', 404);
+        abort_unless($listing->status === 'active' || $listing->user_id === auth()->id(), 404);
+
+        $booking = Booking::where('code', (string) $request->query('booking'))
+            ->where('user_id', auth()->id())
+            ->where('listing_id', $listing->id)
+            ->where('status', 'confirmed')
+            ->first();
+
+        if (! $booking) {
+            return back()->with('error', 'Kontak WhatsApp pemilik baru tersedia setelah pemilik mengonfirmasi booking kamu.');
+        }
 
         $number = Format::waNumber($listing->owner->phone);
 
@@ -118,10 +129,15 @@ class ListingController extends Controller
             return back()->with('error', 'Pemilik belum mencantumkan nomor WhatsApp.');
         }
 
-        if (auth()->id() !== $listing->user_id) {
-            ListingStat::bump($listing, 'contact_clicks');
-        }
+        ListingStat::bump($listing, 'contact_clicks');
 
-        return redirect()->away('https://wa.me/' . $number . '?text=' . rawurlencode($listing->whatsapp_message));
+        return redirect()->away('https://wa.me/' . $number . '?text=' . rawurlencode($this->waText($booking, $listing)));
+    }
+
+    /** Pesan WhatsApp berisi kode booking agar pemilik mudah mencocokkan. */
+    private function waText(Booking $booking, Listing $listing): string
+    {
+        return 'Halo, saya ' . auth()->user()->name . ", booking {$booking->code} di {$listing->name} "
+            . '(check-in ' . $booking->check_in->translatedFormat('d M Y') . '). Boleh saya konfirmasi detail kedatangan?';
     }
 }

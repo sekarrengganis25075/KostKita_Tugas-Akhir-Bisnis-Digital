@@ -47,7 +47,7 @@
   <div class="card mb-3">
     <h3>3. Harga & kamar</h3>
     <div class="row row-3">
-      <x-field name="price" label="Harga per bulan" type="number" prefix="Rp" :value="$listing->price" step="10000" min="100000" required/>
+      <x-field name="price" label="Harga per bulan (per orang kalau kamar berdua)" type="number" prefix="Rp" :value="$listing->price" step="10000" min="100000" required/>
       <x-field name="room_size" label="Ukuran kamar (m)" :value="$listing->room_size" placeholder="3x4"/>
       <x-field name="deposit" label="Deposit" type="number" prefix="Rp" :value="$listing->deposit ?? 0" min="0" step="10000" hint="0 = tidak ada"/>
     </div>
@@ -55,10 +55,9 @@
       <div class="field"><label for="max_occupants">Penghuni per kamar</label>
         <select class="select" id="max_occupants" name="max_occupants">
           <option value="1" @selected((int) old('max_occupants', $listing->max_occupants ?? 1) === 1)>1 orang (sendiri)</option>
-          <option value="2" @selected((int) old('max_occupants', $listing->max_occupants ?? 1) === 2)>Bisa berdua (sharing 2 orang)</option>
+          <option value="2" @selected((int) old('max_occupants', $listing->max_occupants ?? 1) === 2)>Bisa berdua (tiap orang bayar harga di atas)</option>
         </select>
         @error('max_occupants')<div class="error-text">{{ $message }}</div>@enderror</div>
-      <x-field name="extra_person_fee" label="Tambahan jika berdua / bulan" type="number" prefix="Rp" :value="$listing->extra_person_fee ?? 0" min="0" step="10000" hint="0 = tanpa biaya tambahan"/>
     </div>
     <div class="row row-2">
       <x-field name="total_rooms" label="Total kamar" type="number" :value="$listing->total_rooms" min="1" max="200" required/>

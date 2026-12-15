@@ -34,10 +34,10 @@ class ListingSearch
         if ($q = trim((string) ($f['q'] ?? ''))) {
             $query->where(function ($w) use ($q) {
                 $like = '%' . $q . '%';
-                $w->where('name', 'like', $like)
-                    ->orWhere('address', 'like', $like)
-                    ->orWhere('city', 'like', $like)
-                    ->orWhere('description', 'like', $like);
+                $w->where('name', \App\Support\Format::likeOp(), $like)
+                    ->orWhere('address', \App\Support\Format::likeOp(), $like)
+                    ->orWhere('city', \App\Support\Format::likeOp(), $like)
+                    ->orWhere('description', \App\Support\Format::likeOp(), $like);
             });
         }
         if (! empty($f['min_price'])) {

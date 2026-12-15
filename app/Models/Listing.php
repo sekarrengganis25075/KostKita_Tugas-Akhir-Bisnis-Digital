@@ -133,6 +133,23 @@ class Listing extends Model
         return ['pending' => 'Menunggu verifikasi', 'active' => 'Aktif', 'rejected' => 'Ditolak', 'suspended' => 'Ditangguhkan'][$this->status] ?? $this->status;
     }
 
+    /** Kamar sharing: harga yang tertera adalah harga PER ORANG. */
+    public function getIsSharingAttribute(): bool
+    {
+        return $this->max_occupants >= 2;
+    }
+
+    public function getPriceUnitAttribute(): string
+    {
+        return $this->is_sharing ? '/orang/bln' : '/bln';
+    }
+
+    /** Total sewa satu kamar kalau dihuni penuh (mis. 350rb x 2 = 700rb). */
+    public function getRoomTotalAttribute(): int
+    {
+        return $this->price * max(1, (int) $this->max_occupants);
+    }
+
     public function getWhatsappMessageAttribute(): string
     {
         return "Halo, saya tertarik dengan {$this->name} yang saya lihat di KostKita. Apakah kamar masih tersedia?";

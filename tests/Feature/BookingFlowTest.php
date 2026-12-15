@@ -187,4 +187,35 @@ class BookingFlowTest extends FeatureTestCase
         $this->actingAs($b->user)->get(route('bookings.show', $b))
             ->assertOk()->assertSee('Instruksi Pembayaran')->assertSee('Konfirmasi Pembayaran')->assertSee($b->code);
     }
+
+    public function test_live_poll_reports_unread_and_booking_status_only_to_involved_users(): void
+    {
+        $booking = $this->book();
+        $naya = $this->user('naya@kostkita.test');
+        $other = $this->user('alya@kostkita.test');
+
+        $this->actingAs($naya)->getJson(route('live.poll', ['booking' => $booking->code]))
+            ->assertOk()->assertJsonStructure(['unread', 'fresh'])->assertJsonPath('booking.status', $booking->status);
+
+        $this->actingAs($other)->getJson(route('live.poll', ['booking' => $booking->code]))
+            ->assertOk()->assertJsonMissingPath('booking');
+
+        auth()->logout();
+        $this->getJson(route('live.poll'))->assertUnauthorized();
+    }
+
+    public function test_whatsapp_chat_opens_only_after_confirmation_and_includes_code(): void
+    {
+        $booking = $this->book();
+        $naya = $this->user('naya@kostkita.test');
+        $url = route('listings.contact', $booking->listing) . '?booking=' . $booking->code;
+
+        $this->actingAs($naya)->get($url)->assertSessionHas('error');
+
+        $booking->update(['status' => 'confirmed']);
+        $res = $this->actingAs($naya)->get($url);
+
+        $res->assertRedirectContains('https://wa.me/');
+        $this->assertStringContainsString(rawurlencode($booking->code), $res->headers->get('Location'));
+    }
 }

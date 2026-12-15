@@ -53,7 +53,7 @@
           @if($ratingAvg)<span class="rating"><x-icon name="star" :size="16"/> {{ $ratingAvg }} <span class="muted">({{ $ratingCount }} ulasan)</span></span>@endif
           @if($listing->room_size)<span><x-icon name="bed" :size="17"/> Kamar {{ $listing->room_size }} m</span>@endif
           <span><x-icon name="users" :size="17"/> {{ $listing->total_rooms }} kamar total</span>
-          @if($listing->max_occupants >= 2)<span class="chip chip-peach"><x-icon name="users" :size="14"/> Bisa berdua{{ $listing->extra_person_fee ? ' (+' . \App\Support\Format::rupiah($listing->extra_person_fee) . '/bln)' : ' tanpa biaya tambahan' }}</span>@endif
+          @if($listing->max_occupants >= 2)<span class="chip chip-peach"><x-icon name="users" :size="14"/> Bisa berdua · @rupiah($listing->price)/orang</span>@endif
         </div>
       </div>
 
@@ -162,7 +162,8 @@
 
     <aside class="side-sticky">
       <div class="card">
-        <div class="price" style="font-size:1.9rem">@rupiah($listing->price)<small> / bulan</small></div>
+        <div class="price" style="font-size:1.9rem">@rupiah($listing->price)<small> {{ $listing->is_sharing ? '/ orang / bulan' : '/ bulan' }}</small></div>
+        @if($listing->is_sharing)<div class="small muted">Kamar berdua: @rupiah($listing->room_total)/bulan, masing-masing bayar @rupiah($listing->price)</div>@endif
         <p class="muted small" style="margin:.2rem 0 1rem">Pencarian gratis. Tidak ada biaya tersembunyi.</p>
 
         <div class="flex gap-1 mb-2">
@@ -189,7 +190,7 @@
               @endif
             @endif
             @if($listing->user_id !== $user->id)
-              <a class="btn btn-wa btn-block mt-1" href="{{ route('listings.contact', $listing) }}" target="_blank" rel="noopener"><x-icon name="chat" :size="18"/> Hubungi via WhatsApp</a>
+              <p class="small muted mt-1 mb-0"><x-icon name="chat" :size="15"/> Chat WhatsApp pemilik tersedia setelah booking kamu dikonfirmasi pemilik.</p>
             @endif
           @endguest
         @endif

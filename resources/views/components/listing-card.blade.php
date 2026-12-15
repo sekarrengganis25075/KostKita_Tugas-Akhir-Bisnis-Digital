@@ -45,14 +45,14 @@
       <span><x-icon name="pin" :size="15"/> {{ $listing->city }}</span>
       @if($showDistance && isset($listing->distance_km))<span><x-icon name="ruler" :size="15"/> @distance($listing->distance_km) ke kampus</span>@endif
       @if($listing->room_size)<span><x-icon name="bed" :size="15"/> {{ $listing->room_size }} m</span>@endif
-      @if($listing->max_occupants >= 2)<span><x-icon name="users" :size="15"/> Bisa berdua</span>@endif
+      @if($listing->max_occupants >= 2)<span><x-icon name="users" :size="15"/> Bisa berdua · kamar @rupiah($listing->room_total)</span>@endif
     </div>
     <div class="fac-row">
       @foreach($listing->facilities->take(3) as $f)<span class="fac">{{ $f->icon }} {{ $f->name }}</span>@endforeach
       @if($listing->facilities->count() > 3)<span class="fac">+{{ $listing->facilities->count() - 3 }}</span>@endif
     </div>
     <div class="lcard-price">
-      <div class="price">@rupiah($listing->price)<small>/bln</small></div>
+      <div class="price">@rupiah($listing->price)<small>{{ $listing->price_unit }}</small></div>
       <span class="chip chip-sm chip-{{ $avTone }}">{{ $listing->availability_label }}</span>
     </div>
   </div>

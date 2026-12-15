@@ -14,7 +14,7 @@
   <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('failsafe')},4500);</script>
   @stack('head')
 </head>
-<body class="@yield('body_class')">
+<body class="@yield('body_class')" @auth data-live="{{ route('live.poll') }}" data-unread="{{ $unreadCount ?? 0 }}" @endauth>
 <a class="skip" href="#main">Lewati ke konten</a>
 @php($u = auth()->user())
 <header class="nav" id="site-nav">
@@ -33,8 +33,8 @@
     </nav>
     <div class="nav-right">
       @auth
-        <a href="{{ route('notifications.index') }}" class="icon-btn" title="Notifikasi" aria-label="Notifikasi">
-          <x-icon name="bell" :size="19"/>@if($unreadCount)<span class="dot">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>@endif
+        <a href="{{ route('notifications.index') }}" class="icon-btn" id="bell" title="Notifikasi" aria-label="Notifikasi">
+          <x-icon name="bell" :size="19"/><span class="dot" id="bell-dot" @if(! $unreadCount) hidden @endif>{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
         </a>
         <details class="menu">
           <summary class="avatar" aria-label="Menu akun">@if($u->avatar)<img src="{{ $u->avatar }}" alt="" referrerpolicy="no-referrer">@else{{ $u->initials }}@endif</summary>

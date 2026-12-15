@@ -42,7 +42,7 @@
       <div class="muted small mb-2">{{ $listing->address }}, {{ $listing->city }}</div>
       <b class="small">Rincian biaya (transparan)</b>
       <table class="cost-table mt-1">
-        <tr><td>Harga sewa / bulan</td><td>@rupiah($listing->price)</td></tr>
+        <tr><td>Harga sewa / bulan{{ $listing->is_sharing ? ' (per orang)' : '' }}</td><td>@rupiah($listing->price)</td></tr>
         <tr><td>DP {{ config('kostkita.dp_percent') }}% (dibayar sekarang)</td><td>@rupiah($quote['dp'])</td></tr>
         <tr><td>Biaya layanan KostKita</td><td>@rupiah($quote['fee'])</td></tr>
         <tr class="total"><td>Total hari ini</td><td>@rupiah($quote['total'])</td></tr>

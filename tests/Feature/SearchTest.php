@@ -95,6 +95,17 @@ class SearchTest extends FeatureTestCase
         $this->assertFalse($items->contains('name', 'Kost Melati Telang'));   // kamar single
     }
 
+    public function test_sharing_room_price_is_per_person_and_room_total_is_double(): void
+    {
+        $l = $this->listing('Pondok Hasan Putra');
+
+        $this->assertSame(350000, $l->price);
+        $this->assertSame(700000, $l->room_total);
+        $this->assertSame('/orang/bln', $l->price_unit);
+        $this->assertSame('/bln', $this->listing('Kost Melati Telang')->price_unit);
+        $this->get(route('listings.show', $l))->assertOk()->assertSee('/ orang / bulan', false);
+    }
+
     public function test_telang_has_many_cheap_rooms(): void
     {
         $cheap = \App\Models\Listing::active()->where('city', 'Telang')->where('price', '<=', 500000)->count();

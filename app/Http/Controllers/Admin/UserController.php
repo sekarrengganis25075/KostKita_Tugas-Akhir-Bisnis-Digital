@@ -16,7 +16,7 @@ class UserController extends Controller
 
         $users = User::query()
             ->when(in_array($role, ['student', 'owner', 'admin'], true), fn ($x) => $x->where('role', $role))
-            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
+            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', \App\Support\Format::likeOp(), "%$q%")->orWhere('email', \App\Support\Format::likeOp(), "%$q%")))
             ->latest()->paginate(12)->withQueryString();
 
         return view('admin.users', ['users' => $users, 'q' => $q, 'role' => $role]);

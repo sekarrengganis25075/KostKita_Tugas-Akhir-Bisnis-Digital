@@ -151,13 +151,15 @@ class OwnerAdminTest extends FeatureTestCase
         $this->actingAs($l->owner)->post(route('reports.store', $l), ['reason' => 'penipuan', 'detail' => 'Melaporkan listing sendiri tidak boleh.'])->assertForbidden();
     }
 
-    public function test_contact_redirects_to_whatsapp_and_counts_click(): void
+    public function test_whatsapp_contact_is_locked_until_owner_confirms_booking(): void
     {
         $l = $this->listing('Kost Melati Telang');
+        $naya = $this->user('naya@kostkita.test');
+
         $this->get(route('listings.contact', $l))->assertRedirect(route('login'));
 
-        $response = $this->actingAs($this->user('naya@kostkita.test'))->get(route('listings.contact', $l));
-        $response->assertRedirectContains('https://wa.me/6281234567801');
+        $this->actingAs($naya)->from(route('listings.show', $l))->get(route('listings.contact', $l))
+            ->assertRedirect(route('listings.show', $l))->assertSessionHas('error');
     }
 
     public function test_favorites_and_notifications(): void

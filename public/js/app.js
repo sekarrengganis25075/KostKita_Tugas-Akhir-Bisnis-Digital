@@ -191,3 +191,40 @@
     dur.addEventListener('input', upd); upd();
   }
 })();
+
+// "Real-time" ringan: cek notifikasi & status booking tiap beberapa detik (polling)
+(function () {
+  var url = document.body.getAttribute('data-live'); if (!url) return;
+  var bell = document.getElementById('bell-dot'), seen = {}, lb = document.getElementById('live-booking');
+  var unread = parseInt(document.body.getAttribute('data-unread'), 10) || 0, busy = false;
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function toast(n) {
+    var box = document.querySelector('.toasts');
+    if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
+    var el = document.createElement('div'); el.className = 'toast toast-success'; el.setAttribute('data-autohide', '7000');
+    el.innerHTML = '<a href="' + esc(n.url) + '" style="color:inherit"><b>' + esc(n.title) + '</b><br><span style="font-weight:500">' + esc(n.body) + '</span></a><button type="button" class="toast-x" aria-label="Tutup">×</button>';
+    box.appendChild(el);
+    var t = setTimeout(close, 7000); function close() { clearTimeout(t); el.remove(); }
+    el.querySelector('.toast-x').addEventListener('click', close);
+  }
+  function tick() {
+    if (busy || document.hidden) return; busy = true;
+    var q = lb ? '?booking=' + encodeURIComponent(lb.dataset.code) : '';
+    fetch(url + q, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        if (bell) { bell.textContent = d.unread > 9 ? '9+' : d.unread; bell.hidden = !d.unread; }
+        if (d.unread > unread) {
+          d.fresh.slice(0, d.unread - unread).reverse().forEach(function (n) { if (!seen[n.id]) toast(n); });
+        }
+        d.fresh.forEach(function (n) { seen[n.id] = 1; });
+        unread = d.unread;
+        if (lb && d.booking && d.booking.status !== lb.dataset.status) { setTimeout(function () { location.reload(); }, 1200); lb.dataset.status = d.booking.status; }
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  setInterval(tick, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+})();

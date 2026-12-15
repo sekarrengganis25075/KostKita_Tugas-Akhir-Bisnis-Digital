@@ -1,10 +1,6 @@
 *.log
 .DS_Store
-node_modules
 .env
-.env.local
-.next
-dist
 .env.backup
 .env.production
 .phpactor.json

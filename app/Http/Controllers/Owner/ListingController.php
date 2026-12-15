@@ -156,9 +156,7 @@ class ListingController extends Controller
             $row[$k] = (int) ($row[$k] ?? 0);
         }
         $row['max_occupants'] = (int) ($row['max_occupants'] ?? 1) ?: 1;
-        if ($row['max_occupants'] < 2) {
-            $row['extra_person_fee'] = 0;
-        }
+        $row['extra_person_fee'] = 0;   // kamar berdua: harga dihitung per orang, tanpa biaya tambahan
         if (isset($row['room_size'])) {
             $row['room_size'] = str_replace(',', '.', $row['room_size']);
         }
@@ -195,7 +193,6 @@ class ListingController extends Controller
             'price'           => ['required', 'integer', 'min:100000', 'max:20000000'],
             'room_size'       => ['nullable', 'string', 'max:20', 'regex:/^\d+([.,]\d+)?\s?[xX×]\s?\d+([.,]\d+)?$/'],
             'max_occupants'   => ['nullable', 'integer', 'between:1,2'],
-            'extra_person_fee' => ['nullable', 'integer', 'min:0', 'max:5000000'],
             'total_rooms'     => ['required', 'integer', 'between:1,200'],
             'available_rooms' => ['required', 'integer', 'min:0', 'lte:total_rooms'],
             'deposit'         => ['nullable', 'integer', 'min:0', 'max:20000000'],

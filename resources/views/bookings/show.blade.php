@@ -7,12 +7,19 @@
   $order = array_keys($steps);
   $idx = array_search($booking->status, $order);
 @endphp
-<div class="container section" style="padding-top:2rem;max-width:1000px">
+<div class="container section" style="padding-top:2rem;max-width:1000px" id="live-booking" data-code="{{ $booking->code }}" data-status="{{ $booking->status }}">
   <div class="crumbs" style="padding-top:0"><a href="{{ route('bookings.index') }}">← Semua booking</a></div>
   <div class="page-head">
     <div><span class="eyebrow">Booking {{ $booking->code }}</span><h1>{{ $l->name }}</h1></div>
     <span class="chip chip-{{ $booking->status_tone }} chip-lg">{{ $booking->status_label }}</span>
   </div>
+
+  @if($booking->isActive())
+    <div class="alert-box alert-butter mb-3" role="note">
+      <x-icon name="shield" :size="20"/>
+      <div>Bayar DP hanya lewat KostKita. Jangan transfer DP ke pemilik lewat WhatsApp atau rekening pribadi, karena di luar platform tidak ada perlindungan refund. Tombol chat WhatsApp pemilik muncul setelah pemilik mengonfirmasi booking; gunakan untuk koordinasi (jam datang, kunci, dll).</div>
+    </div>
+  @endif
 
   <div class="timeline mb-3">
     @foreach($steps as $k => $label)
@@ -142,8 +149,8 @@
         @if($booking->notes)<p class="small muted mt-2 mb-0">Catatanmu: {{ $booking->notes }}</p>@endif
         <div class="flex gap-1 mt-2 wrap">
           <a class="btn btn-ghost btn-sm" href="{{ route('listings.show', $l) }}">Lihat kost</a>
-          @if($booking->isActive() && $booking->status !== 'pending_payment')
-            <a class="btn btn-wa btn-sm" href="{{ route('listings.contact', $l) }}" target="_blank" rel="noopener"><x-icon name="chat" :size="16"/> Chat pemilik</a>
+          @if($booking->status === 'confirmed')
+            <a class="btn btn-wa btn-sm" href="{{ route('listings.contact', $l) }}?booking={{ $booking->code }}" target="_blank" rel="noopener"><x-icon name="chat" :size="16"/> Chat pemilik</a>
           @endif
         </div>
       </div>

@@ -36,3 +36,29 @@ Scheduler (kedaluwarsa booking & refund otomatis): `php artisan schedule:work`.
 - **Login Google**: buat OAuth Client ID (Web application) di Google Cloud Console, redirect URI `http://localhost:8000/auth/google/callback` (sesuaikan dengan APP_URL), isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `.env`, lalu `php artisan config:clear`.
 - **Bisa berdua**: kolom `max_occupants` dan `extra_person_fee` pada listing; ada filter dan label di UI.
 - Karena struktur database berubah, jalankan `php artisan migrate:fresh --seed`.
+
+## Deploy ke Vercel
+1. Siapkan MySQL online (TiDB Cloud / Aiven / Railway), isi `DB_*` di `.env` lokal, lalu `php artisan migrate --force` dari komputermu.
+2. Push proyek ke GitHub, di vercel.com pilih **Add New > Project** dan impor repo.
+3. Isi Environment Variables: `APP_KEY` (`php artisan key:generate --show`), `APP_URL`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `PAYMENT_WEBHOOK_SECRET`, `CRON_SECRET`, serta `GOOGLE_*` bila memakai login Google.
+4. Deploy. Batasan: foto unggahan pemilik tidak permanen di Vercel (butuh Cloudinary/S3), dan cron paket Hobby hanya sekali sehari.
+
+## Memakai Supabase (PostgreSQL)
+Di Supabase: **Project Settings > Database > Connection string** (pilih *Transaction pooler*), lalu isi:
+```
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-xxx.pooler.supabase.com
+DB_PORT=6543
+DB_DATABASE=postgres
+DB_USERNAME=postgres.<project-ref>
+DB_PASSWORD=<password database>
+DB_SSLMODE=require
+DB_EMULATE_PREPARES=true
+```
+Jalankan `php artisan migrate:fresh --seed --force` dari komputermu (butuh ekstensi `pdo_pgsql`). Untuk migrasi, boleh pakai koneksi langsung (port 5432).
+
+
+## Real-time (polling) & chat WhatsApp
+- Lonceng notifikasi, toast notifikasi baru, dan status booking diperbarui otomatis tiap ~8 detik lewat `GET /live` (JSON). Ini polling, bukan WebSocket, sehingga jalan di hosting biasa maupun Vercel.
+- Tombol "Chat pemilik" di halaman booking menyertakan kode booking di pesan WhatsApp.
+- Pembayaran DP tetap lewat web; chat WA hanya untuk koordinasi, bukan untuk bayar.

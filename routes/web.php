@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/sandi', [ProfileController::class, 'password'])->name('profile.password');
     Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('/live', [\App\Http\Controllers\LiveController::class, 'poll'])->middleware('throttle:60,1')->name('live.poll');
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
     Route::get('/notifikasi/{id}', [NotificationController::class, 'read'])->name('notifications.read');
@@ -122,3 +123,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::put('/kampus/{campus}', [Admin\CampusController::class, 'update'])->name('campuses.update');
     Route::delete('/kampus/{campus}', [Admin\CampusController::class, 'destroy'])->name('campuses.destroy');
 });
+
+// Pemicu terjadwal untuk hosting serverless (Vercel Cron). Diamankan dengan CRON_SECRET (dikirim Vercel sebagai Bearer token).
+Route::get('/cron/expire-bookings', function (\Illuminate\Http\Request $request) {
+    $secret = (string) env('CRON_SECRET');
+    abort_unless($secret !== '' && hash_equals('Bearer ' . $secret, (string) $request->header('Authorization')), 403);
+    \Illuminate\Support\Facades\Artisan::call('kostkita:expire-bookings');
+
+    return response()->json(['ok' => true, 'output' => trim(\Illuminate\Support\Facades\Artisan::output())]);
+})->name('cron.expire');

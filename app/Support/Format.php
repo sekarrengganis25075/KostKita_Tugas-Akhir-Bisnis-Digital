@@ -46,4 +46,10 @@ class Format
 
         return $r * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
+
+    /** Operator pencarian teks: ILIKE di PostgreSQL (Supabase) agar tidak peka huruf besar/kecil, LIKE di MySQL/SQLite. */
+    public static function likeOp(): string
+    {
+        return \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+    }
 }

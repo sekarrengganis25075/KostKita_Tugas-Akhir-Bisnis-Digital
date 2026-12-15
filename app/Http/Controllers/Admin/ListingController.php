@@ -17,7 +17,7 @@ class ListingController extends Controller
 
         $listings = Listing::with('owner', 'photos', 'campus')
             ->when(in_array($status, ['pending', 'active', 'rejected', 'suspended'], true), fn ($x) => $x->where('status', $status))
-            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('address', 'like', "%$q%")))
+            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', \App\Support\Format::likeOp(), "%$q%")->orWhere('address', \App\Support\Format::likeOp(), "%$q%")))
             ->latest()->paginate(10)->withQueryString();
 
         return view('admin.listings', [
