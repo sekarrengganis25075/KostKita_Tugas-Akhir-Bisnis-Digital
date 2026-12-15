@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,6 +17,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Produksi (Vercel) selalu lewat HTTPS; tanpa ini link CSS/JS bisa dibuat http:// dan diblokir browser.
+        if ($this->app->environment('production') || env('VERCEL')) {
+            URL::forceScheme('https');
+        }
+
         Paginator::defaultView('pagination.kostkita');
         Paginator::defaultSimpleView('pagination.kostkita');
 

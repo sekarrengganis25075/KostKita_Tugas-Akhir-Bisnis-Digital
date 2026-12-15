@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di balik proxy hosting (Vercel): percayai header X-Forwarded-* supaya link/CSS memakai https.
+        $middleware->trustProxies(at: '*');
         $middleware->alias(['role' => EnsureRole::class]);
         $middleware->web(append: [CheckSuspended::class]);
         // Webhook payment gateway dipanggil server-ke-server (tanpa token CSRF), diamankan dengan signature.
