@@ -591,3 +591,14 @@ body{overflow-x:clip}
   .intro{display:none}
   .toasts{top:64px}
 }
+
+/* ---------- Perbaikan: kolom grid tidak boleh melebar karena isi yang tidak bisa dipatahkan ---------- */
+.hero-grid>*,.detail-grid>*,.search-layout>*,.dash>*,.list-grid>*,.grid>*{min-width:0}
+@media (max-width:1020px){
+  .hero-grid,.detail-grid,.search-layout,.dash{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .search-card{grid-template-columns:minmax(0,1fr)}
+  .hero h1{overflow-wrap:anywhere}
+}
+html{overflow-x:clip}

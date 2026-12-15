@@ -95,6 +95,7 @@
   </div>
 </section>
 
+@guest
 <section class="section reveal" style="padding-top:0">
   <div class="container">
     <div class="cta-band">
@@ -103,4 +104,5 @@
     </div>
   </div>
 </section>
+@endguest
 @endsection

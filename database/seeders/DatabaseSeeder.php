@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
         // ---------- Fasilitas ----------
         $facilityRows = [
             'wifi' => ['Wi-Fi', '📶'], 'ac' => ['AC', '❄️'], 'km-dalam' => ['Kamar mandi dalam', '🚿'],
-            'kasur' => ['Kasur & bantal', '🛏️'], 'lemari' => ['Lemari', '🗄️'], 'meja' => ['Meja belajar', '📚'],
+            'meja' => ['Meja belajar', '📚'],
             'dapur' => ['Dapur bersama', '🍳'], 'parkir' => ['Parkir motor', '🏍️'], 'laundry' => ['Laundry', '🧺'],
             'cctv' => ['CCTV', '📹'], 'kulkas' => ['Kulkas bersama', '🧊'], 'water-heater' => ['Water heater', '♨️'],
             'mushola' => ['Mushola', '🕌'], 'penjaga' => ['Penjaga 24 jam', '🛡️'],
@@ -108,7 +108,7 @@ class DatabaseSeeder extends Seeder
 
         // ---------- Listing ----------
         // [pemilik, nama, tipe, kota/area, alamat, dlat, dlng, harga, ukuran, total, kosong, deposit, listrik, air, fasilitas, status, verified, deskripsi, aturan, maks. penghuni, tambahan jika berdua]
-        $std = ['kasur', 'lemari', 'wifi'];
+        $std = ['wifi'];   // fasilitas dasar (kasur, bantal, lemari) tidak dicantumkan karena sudah umum
         $rows = [
             // ----- 12 listing awal (tetap) -----
             [$owner1, 'Kost Melati Telang', 'putri', 'Telang', 'Jl. Raya Telang No. 12, Kamal', 0.0021, 0.0012, 750000, '3x4', 12, 3, 200000, 0, 0, [...$std, 'km-dalam', 'meja', 'laundry', 'cctv', 'parkir'], 'active', true, 'Kost putri nyaman dengan lingkungan tenang, hanya 5 menit berjalan kaki ke gerbang kampus. Kamar bersih, ventilasi baik, dan pemilik tinggal di lokasi sehingga terasa aman.', "Jam malam pukul 22.00\nTamu lawan jenis dilarang masuk kamar\nMenjaga kebersihan area bersama\nTidak boleh memasak di kamar", 1, 0],
@@ -130,7 +130,7 @@ class DatabaseSeeder extends Seeder
             [$owner4, 'Kost Telang Hemat Campur', 'campur', 'Telang', 'Jl. Raya Telang No. 56', 0.0045, 0.0030, 380000, '3x3', 20, 7, 0, 0, 0, [...$std, 'dapur', 'mushola', 'parkir'], 'active', false, 'Kost campur dengan harga terendah di sekitar UTM. Dapur bersama dan mushola tersedia, cocok untuk mahasiswa baru yang masih menyesuaikan budget.', "Area putra dan putri terpisah lantai\nTamu maksimal 20.00\nParkir motor rapi", 2, 0],
             [$owner4, 'Kost Hasan Premium AC', 'putra', 'Telang', 'Jl. Raya Telang No. 61', 0.0052, 0.0041, 450000, '3x4', 8, 2, 300000, 0, 0, [...$std, 'ac', 'km-dalam', 'meja', 'parkir', 'cctv'], 'active', true, 'Kamar ber-AC dengan kamar mandi dalam dan meja belajar. Kamar cukup luas sehingga bisa dihuni berdua, harga per orang jadi lebih ringan.', "Dilarang merokok di dalam kamar\nJam tenang 23.00\nWajib menjaga AC tetap bersih", 2, 0],
             [$owner5, 'Kost Bu Nur Telang', 'putri', 'Telang', 'Jl. Telang Timur No. 3', 0.0015, 0.0058, 300000, '3x3', 8, 2, 0, 40000, 0, [...$std], 'active', false, 'Kost putri sederhana milik Bu Nur, hanya 3 menit jalan kaki dari gerbang UTM. Fasilitas seperlunya tetapi bersih dan penghuninya akrab seperti keluarga.', "Jam malam pukul 21.00\nTamu tidak boleh masuk kamar\nKamar mandi dibersihkan bergiliran", 2, 0],
-            [$owner6, 'Kost Mahfud Gang Mawar', 'putra', 'Telang', 'Gg. Mawar No. 12, Telang', -0.0030, 0.0025, 320000, '3x3', 10, 4, 0, 60000, 0, ['kasur', 'lemari', 'parkir', 'mushola'], 'active', false, 'Kost putra murah di gang yang tenang dengan mushola di sebelah. Bisa berdua dengan teman sekamar. Belum ada Wi-Fi, tetapi sinyal seluler kuat dan warung internet dekat.', "Jam tenang 22.00\nWajib ikut menjaga kebersihan gang\nDilarang membawa minuman keras", 2, 0],
+            [$owner6, 'Kost Mahfud Gang Mawar', 'putra', 'Telang', 'Gg. Mawar No. 12, Telang', -0.0030, 0.0025, 320000, '3x3', 10, 4, 0, 60000, 0, ['parkir', 'mushola'], 'active', false, 'Kost putra murah di gang yang tenang dengan mushola di sebelah. Bisa berdua dengan teman sekamar. Belum ada Wi-Fi, tetapi sinyal seluler kuat dan warung internet dekat.', "Jam tenang 22.00\nWajib ikut menjaga kebersihan gang\nDilarang membawa minuman keras", 2, 0],
             [$owner7, 'Kost Aisyah Telang', 'putri', 'Telang', 'Jl. Telang Indah No. 18', -0.0025, -0.0015, 350000, '3x3.5', 14, 4, 100000, 0, 0, [...$std, 'km-dalam', 'meja', 'laundry', 'cctv'], 'active', true, 'Kost putri dengan kamar mandi dalam dan meja belajar. Penjaga kost ramah, lingkungan tenang, bisa dihuni berdua, harga di atas per orang.', "Jam malam pukul 22.00\nTamu hanya di ruang tamu\nJemuran di lantai atas", 2, 0],
             [$owner7, 'Kost Sakinah Telang', 'putri', 'Telang', 'Jl. Telang Indah No. 22', -0.0030, -0.0010, 300000, '3x3', 10, 1, 100000, 0, 0, [...$std, 'dapur', 'mushola', 'cctv'], 'active', true, 'Kost putri bernuansa islami dengan mushola dan dapur bersama yang bersih. Sisa 1 kamar, bisa dihuni berdua.', "Jam malam pukul 21.30\nBerpakaian sopan di area bersama\nTamu tidak boleh masuk kamar", 2, 0],
             [$owner7, 'Kost Barokah Telang', 'putra', 'Telang', 'Jl. Telang Tengah No. 7', 0.0008, 0.0048, 300000, '3x3', 12, 6, 100000, 0, 0, [...$std, 'dapur', 'parkir'], 'pending', false, 'Kost putra baru di Telang dengan dapur bersama dan parkir luas. Kamar bisa dihuni berdua.', "Jam tenang 22.30\nTamu maksimal pukul 21.00", 2, 0],

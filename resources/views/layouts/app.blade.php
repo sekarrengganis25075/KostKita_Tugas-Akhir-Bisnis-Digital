@@ -29,7 +29,7 @@
       @endif
       @if($u && $u->isOwner())<a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.*') ? 'active' : '' }}">Dashboard Pemilik</a>@endif
       @if($u && $u->isAdmin())<a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">Panel Admin</a>@endif
-      @if(! $u || ! $u->isAdmin())<a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Untuk Pemilik Kost</a>@endif
+      @if(! $u || $u->isOwner())<a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Untuk Pemilik Kost</a>@endif
     </nav>
     <div class="nav-right">
       @auth
@@ -85,7 +85,7 @@
       <b>Jelajahi</b>
       <a href="{{ route('listings.index') }}">Cari kost</a>
       <a href="{{ route('compare.index') }}">Bandingkan kost</a>
-      <a href="{{ route('pricing') }}">Paket untuk pemilik</a>
+      @if(! $u || $u->isOwner())<a href="{{ route('pricing') }}">Paket untuk pemilik</a>@endif
     </div>
     <div>
       <b>Informasi</b>
