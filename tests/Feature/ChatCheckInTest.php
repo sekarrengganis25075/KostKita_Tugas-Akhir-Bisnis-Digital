@@ -72,7 +72,7 @@ class ChatCheckInTest extends FeatureTestCase
         $this->actingAs($listing->owner)->post(route('owner.bookings.checkin', $b), ['code' => strtolower($b->code)])->assertSessionHas('success');
         $this->assertNotNull($b->fresh()->checked_in_at);
 
-        $this->actingAs($this->user('owner2@kostkita.test'))->post(route('owner.bookings.checkin', $b), ['code' => $b->code])->assertForbidden();
+        $this->actingAs($this->user('owner2@kostkita.test'))->post(route('owner.bookings.checkin', $b), ['code' => $b->code])->assertNotFound();
     }
 
     public function test_logged_in_pages_are_not_cacheable(): void

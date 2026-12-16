@@ -21,7 +21,14 @@ class NotificationController extends Controller
 
         $url = $notification->data['url'] ?? null;
 
-        return $url ? redirect($url) : back();
+if (! $url) {
+    return back();
+}
+
+$bagian = parse_url($url);
+$query = isset($bagian['query']) ? '?' . $bagian['query'] : '';
+
+return redirect(($bagian['path'] ?? '/') . $query);
     }
 
     public function readAll(Request $request): RedirectResponse
