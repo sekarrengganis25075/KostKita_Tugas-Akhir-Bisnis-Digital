@@ -22,6 +22,15 @@
         <x-field name="budget_max" label="Budget maksimal / bulan" type="number" prefix="Rp" :value="$user->budget_max" step="50000" min="100000"/>
       </div>
     @endif
+    @if($user->isOwner())
+      <h3 class="mt-2">Rekening pencairan</h3>
+      <p class="muted small">Dana DP dicairkan admin ke rekening ini (H+1 setelah check-in).</p>
+      <div class="row row-2">
+        <x-field name="bank_name" label="Bank / e-wallet" :value="$user->bank_name" placeholder="BCA, BRI, Dana..."/>
+        <x-field name="bank_account_number" label="Nomor rekening" :value="$user->bank_account_number" inputmode="numeric" placeholder="1234567890"/>
+      </div>
+      <x-field name="bank_account_name" label="Nama pemilik rekening" :value="$user->bank_account_name" placeholder="Sesuai buku tabungan"/>
+    @endif
     <button class="btn btn-primary" type="submit">Simpan perubahan</button>
   </form>
 

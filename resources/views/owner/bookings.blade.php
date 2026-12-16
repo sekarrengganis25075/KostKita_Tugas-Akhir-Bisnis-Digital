@@ -32,6 +32,17 @@
           <div class="field"><label for="r{{ $b->id }}">Alasan penolakan</label><input class="input" id="r{{ $b->id }}" name="owner_note" maxlength="300" placeholder="Wajib diisi"></div>
           <button class="btn btn-rose btn-block" type="submit"><x-icon name="x" :size="17"/> Tolak & refund</button></form>
       </div>
+    @elseif($b->status === 'confirmed')
+      @if($b->checked_in_at)
+        <div class="alert-box alert-mint mt-2 small"><x-icon name="check" :size="18"/> Check-in terverifikasi {{ $b->checked_in_at->translatedFormat('d M Y H:i') }}.</div>
+      @else
+        <form method="POST" action="{{ route('owner.bookings.checkin', $b) }}" class="flex gap-1 wrap mt-2 items-end">@csrf
+          <div class="field" style="margin:0;flex:1;min-width:200px"><label for="k{{ $b->id }}">Verifikasi check-in ({{ $b->check_in->translatedFormat('d M Y') }})</label>
+            <input class="input" id="k{{ $b->id }}" name="code" maxlength="30" placeholder="Kode e-voucher dari mahasiswa" autocomplete="off"></div>
+          <button class="btn btn-mint" type="submit"><x-icon name="check" :size="17"/> Verifikasi</button>
+        </form>
+      @endif
+      @if($b->owner_note)<div class="small muted mt-1">Catatanmu: {{ $b->owner_note }}</div>@endif
     @elseif($b->owner_note)
       <div class="small muted mt-2">Catatanmu: {{ $b->owner_note }}</div>
     @endif

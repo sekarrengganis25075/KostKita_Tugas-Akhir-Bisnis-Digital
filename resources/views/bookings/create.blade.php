@@ -47,7 +47,7 @@
         <tr><td>Biaya layanan KostKita</td><td>@rupiah($quote['fee'])</td></tr>
         <tr class="total"><td>Total hari ini</td><td>@rupiah($quote['total'])</td></tr>
       </table>
-      <p class="small muted mt-2 mb-0">Sisa pembayaran sewa diselesaikan dengan pemilik saat check-in. Batas pembayaran DP {{ config('kostkita.payment_expiry_hours') }} jam setelah booking dibuat.</p>
+      <p class="small muted mt-2 mb-0">Sisa pembayaran sewa diselesaikan dengan pemilik saat check-in. Batas pembayaran DP {{ config('kostkita.payment_expiry_minutes') }} menit setelah booking dibuat (lewat itu booking otomatis kedaluwarsa).</p>
     </div>
   </div>
 </div>

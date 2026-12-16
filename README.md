@@ -68,3 +68,13 @@ Jalankan `php artisan migrate:fresh --seed --force` dari komputermu (butuh ekste
 - Pemilik melihatnya di **Pencairan dana** (menu dashboard pemilik). Admin memprosesnya di **Admin > Pencairan dana** dan menekan "Tandai sudah ditransfer" (hanya bisa setelah tanggal H+1 tiba). Transfer uangnya sendiri masih manual; belum ada integrasi bank.
 - Komplain dan laporan yang belum ditangani lebih dari **24 jam** (`report_response_hours`) diberi label "Terlambat" di panel admin dan dihitung di ringkasan admin.
 - Tabel baru `payouts`: jalankan `php artisan migrate:fresh --seed` (atau `php artisan migrate` untuk menambah tabelnya saja).
+
+## Pembaruan: chat, e-voucher, rekening, batas bayar
+
+- **Batas bayar DP 15 menit** (`payment_expiry_minutes`); lewat itu booking otomatis `expired`.
+- **E-voucher** = bukti booking (kode) yang ditunjukkan mahasiswa saat check-in. Pemilik memasukkan kode itu di *Booking masuk → Verifikasi check-in*; kode harus cocok dan tanggal check-in sudah tiba (`bookings.checked_in_at`).
+- **Chat "Tanya pemilik"** sebelum booking (`/pesan`). Nomor telepon di chat disamarkan sampai booking dikonfirmasi; WhatsApp tetap terkunci sampai pemilik mengonfirmasi.
+- **Rekening pemilik** (Profil → Rekening pencairan); admin melihatnya di halaman Pencairan.
+- **Terverifikasi** = admin sudah memeriksa foto, harga, fasilitas, lokasi. Semua listing aktif pada data contoh sudah terverifikasi.
+- Halaman akun memakai header `no-store` + reload saat tombol Back, jadi setelah logout halaman lama tidak muncul lagi.
+- Jalankan `php artisan migrate:fresh --seed` setelah memperbarui file.

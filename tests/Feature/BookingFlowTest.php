@@ -118,7 +118,7 @@ class BookingFlowTest extends FeatureTestCase
         $this->assertSame('cancelled', $early->status);
         $this->assertSame($early->total_amount - 5000, $early->refund_amount);
 
-        $late = $this->book('alya@kostkita.test', 'Kost Anggrek Kamal', 1);
+        $late = $this->book('alya@kostkita.test', 'Kost Alun-alun Hijau', 1);
         $this->actingAs($late->student)->post(route('bookings.pay', $late));
         $this->actingAs($late->student)->post(route('bookings.cancel', $late));
         $this->assertSame(0, $late->fresh()->refund_amount);
@@ -129,7 +129,7 @@ class BookingFlowTest extends FeatureTestCase
         $unpaid = $this->book('naya@kostkita.test', 'Griya Kamboja');
         $unpaid->update(['expires_at' => now()->subMinute()]);
 
-        $unanswered = $this->book('alya@kostkita.test', 'Kost Anggrek Kamal');
+        $unanswered = $this->book('alya@kostkita.test', 'Kost Alun-alun Hijau');
         $this->actingAs($unanswered->student)->post(route('bookings.pay', $unanswered));
         $unanswered->update(['paid_at' => now()->subHours(25)]);
 
@@ -184,7 +184,7 @@ class BookingFlowTest extends FeatureTestCase
     {
         $b = $this->book();
 
-        $this->actingAs($b->user)->get(route('bookings.show', $b))
+        $this->actingAs($b->student)->get(route('bookings.show', $b))
             ->assertOk()->assertSee('Instruksi Pembayaran')->assertSee('Konfirmasi Pembayaran')->assertSee($b->code);
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\NoStoreForAuth;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Di balik proxy hosting (Vercel): percayai header X-Forwarded-* supaya link/CSS memakai https.
         $middleware->trustProxies(at: '*');
         $middleware->alias(['role' => EnsureRole::class]);
-        $middleware->web(append: [CheckSuspended::class]);
+        $middleware->web(append: [CheckSuspended::class, NoStoreForAuth::class]);
         // Webhook payment gateway dipanggil server-ke-server (tanpa token CSRF), diamankan dengan signature.
         $middleware->validateCsrfTokens(except: ['webhook/payment']);
     })

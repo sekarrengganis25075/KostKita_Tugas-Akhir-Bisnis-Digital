@@ -12,7 +12,7 @@ return [
     'dp_percent'           => 30,
     'service_fee'          => 2500,
     'commission_percent'   => 5,     // komisi KostKita dari sewa bulan pertama
-    'payment_expiry_hours' => 24,    // batas bayar 1x24 jam
+    'payment_expiry_minutes' => 15,  // batas bayar DP: 15 menit
     'owner_response_hours' => 24,    // pemilik wajib merespons <= 24 jam, kalau tidak -> refund 100% otomatis
     'cancel_free_days'     => 3,     // batal >= 3 hari sebelum masuk: refund dikurangi biaya admin
     'cancel_admin_fee'     => 5000,

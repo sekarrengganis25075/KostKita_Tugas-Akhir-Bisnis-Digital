@@ -43,7 +43,7 @@
       <div class="mt-3">
         <div class="flex gap-1 wrap mb-1">
           <span class="chip chip-{{ ['putra' => 'sky', 'putri' => 'rose', 'campur' => 'lav'][$listing->type] }}">Kost {{ $listing->type_label }}</span>
-          @if($listing->is_verified)<span class="chip chip-mint"><x-icon name="shield" :size="14"/> Terverifikasi admin</span>@endif
+          @if($listing->is_verified)<span class="chip chip-mint"><x-icon name="shield" :size="14"/> Terverifikasi admin</span>@else<span class="chip chip-gray">Belum terverifikasi</span>@endif
           @if($listing->badge_plan)<span class="chip chip-butter"><x-icon name="crown" :size="14"/> {{ $listing->badge_plan }}</span>@endif
           <span class="chip chip-{{ $avTone }}">{{ $listing->availability_label }}</span>
         </div>
@@ -56,6 +56,12 @@
           @if($listing->max_occupants >= 2)<span class="chip chip-peach"><x-icon name="users" :size="14"/> Bisa berdua · @rupiah($listing->price)/orang</span>@endif
         </div>
       </div>
+
+      @if($listing->is_verified)
+        <p class="small muted mt-2 mb-0"><x-icon name="shield" :size="14"/> Terverifikasi = admin KostKita sudah memeriksa foto, harga, fasilitas, dan lokasi. Tetap survei dulu sebelum bayar penuh.</p>
+      @else
+        <p class="small muted mt-2 mb-0"><x-icon name="shield" :size="14"/> Listing ini belum diperiksa admin. Hati-hati, tanyakan detail lewat chat dan survei dulu.</p>
+      @endif
 
       <div class="card mt-3">
         <h3>Tentang kost ini</h3>
@@ -189,8 +195,11 @@
                 <p class="small muted mt-1 mb-0">Simpan ke favorit untuk dikabari saat ada kamar kosong.</p>
               @endif
             @endif
+            @if($isStudent && $listing->status === 'active')
+              <a class="btn btn-ghost btn-block mt-1" href="{{ route('chat.start', $listing) }}"><x-icon name="chat" :size="18"/> Tanya pemilik</a>
+            @endif
             @if($listing->user_id !== $user->id)
-              <p class="small muted mt-1 mb-0"><x-icon name="chat" :size="15"/> Chat WhatsApp pemilik tersedia setelah booking kamu dikonfirmasi pemilik.</p>
+              <p class="small muted mt-1 mb-0"><x-icon name="chat" :size="15"/> Tanya-tanya lewat chat KostKita kapan saja. Nomor WhatsApp pemilik dibuka setelah booking kamu dikonfirmasi.</p>
             @endif
           @endguest
         @endif

@@ -15,6 +15,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'email', 'password', 'role', 'phone', 'campus_id', 'budget_max',
         'plan', 'plan_expires_at', 'is_suspended', 'privacy_consented_at',
+        'bank_name', 'bank_account_number', 'bank_account_name',
         'password_set', 'google_id', 'avatar', 'email_verified_at',
     ];
 
@@ -64,6 +65,8 @@ class User extends Authenticatable
     }
 
     public function campus(): BelongsTo { return $this->belongsTo(Campus::class); }
+    public function hasBankAccount(): bool { return $this->bank_name && $this->bank_account_number && $this->bank_account_name; }
+
     public function listings(): HasMany { return $this->hasMany(Listing::class); }
     public function bookings(): HasMany { return $this->hasMany(Booking::class); }
     public function reviews(): HasMany { return $this->hasMany(Review::class); }

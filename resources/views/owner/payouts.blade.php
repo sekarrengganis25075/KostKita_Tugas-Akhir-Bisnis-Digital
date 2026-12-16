@@ -8,6 +8,10 @@
   <div>DP dari booking yang sudah kamu konfirmasi dicairkan <b>{{ config('kostkita.payout_delay_days') }} hari setelah tanggal check-in</b>, dikurangi komisi KostKita {{ config('kostkita.commission_percent') }}% dari sewa bulan pertama. Sisa sewa dibayar langsung oleh penghuni saat check-in. Admin memproses transfer dan akan mengabari lewat notifikasi.</div>
 </div>
 
+@unless(auth()->user()->hasBankAccount())
+<div class="alert-box alert-rose mb-3" role="alert"><x-icon name="wallet" :size="20"/><div><b>Rekening belum diisi.</b> Admin tidak bisa mencairkan dana sebelum kamu mengisi rekening. <a href="{{ route('profile.edit') }}"><b>Isi sekarang</b></a></div></div>
+@endunless
+
 <div class="grid grid-3 mb-3">
   <div class="stat s-sky"><x-icon name="calendar" :size="28"/><small>Terjadwal</small><b>@rupiah($totals['upcoming'])</b><small>menunggu tanggal cair</small></div>
   <div class="stat s-butter"><x-icon name="wallet" :size="28"/><small>Siap dicairkan</small><b>@rupiah($totals['due'])</b><small>sedang diproses admin</small></div>

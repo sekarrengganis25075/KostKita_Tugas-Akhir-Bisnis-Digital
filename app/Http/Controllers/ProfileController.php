@@ -33,9 +33,21 @@ class ProfileController extends Controller
             'phone'      => [$user->isOwner() ? 'required' : 'nullable', 'regex:/^(\+?62|0)8[0-9]{8,12}$/'],
             'campus_id'  => ['nullable', 'exists:campuses,id'],
             'budget_max' => ['nullable', 'integer', 'min:100000', 'max:20000000'],
+            'bank_name'           => ['nullable', 'string', 'max:40'],
+            'bank_account_number' => ['nullable', 'regex:/^[0-9]{6,20}$/'],
+            'bank_account_name'   => ['nullable', 'string', 'max:100'],
         ], [
+            'bank_account_number.regex' => 'Nomor rekening hanya angka (6–20 digit).',
             'phone.regex' => 'Format nomor WhatsApp tidak valid. Contoh: 081234567890.',
         ]);
+
+        if ($user->isOwner()) {
+            $user->update([
+                'bank_name'           => $data['bank_name'] ?? null,
+                'bank_account_number' => $data['bank_account_number'] ?? null,
+                'bank_account_name'   => $data['bank_account_name'] ?? null,
+            ]);
+        }
 
         $user->update([
             'name'       => $data['name'],

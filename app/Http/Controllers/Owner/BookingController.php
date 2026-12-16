@@ -50,6 +50,20 @@ class BookingController extends Controller
         return back()->with('success', "Booking {$booking->code} dikonfirmasi. Stok kamar otomatis berkurang 1.");
     }
 
+    public function checkIn(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->own($request, $booking);
+        $data = $request->validate(['code' => ['required', 'string', 'max:30']], ['code.required' => 'Masukkan kode e-voucher dari mahasiswa.']);
+
+        try {
+            $this->bookings->checkIn($booking, $data['code']);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Check-in {$booking->code} terverifikasi.");
+    }
+
     public function reject(Request $request, Booking $booking): RedirectResponse
     {
         $this->own($request, $booking);

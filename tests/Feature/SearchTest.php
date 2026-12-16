@@ -125,13 +125,13 @@ class SearchTest extends FeatureTestCase
     {
         $full = $this->listing('Kost Putra Mandiri');   // kamar penuh pada data demo
 
-        $this->get('/kost')->assertDontSee('Kost Putra Mandiri');
+        $this->get('/kost?q=Putra+Mandiri')->assertDontSee('Kost Putra Mandiri');
         $this->get(route('listings.show', $full))->assertNotFound();
         $this->actingAs($full->owner)->get(route('listings.show', $full))->assertOk();   // pemilik tetap bisa melihat
 
         $full->update(['available_rooms' => 1]);
         $this->post('/keluar');
-        $this->get('/kost')->assertSee('Kost Putra Mandiri');
+        $this->get('/kost?q=Putra+Mandiri')->assertSee('Kost Putra Mandiri');
         $this->get(route('listings.show', $full))->assertOk();
     }
 }

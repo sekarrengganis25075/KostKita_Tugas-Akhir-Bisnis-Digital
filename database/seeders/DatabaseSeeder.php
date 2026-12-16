@@ -148,7 +148,7 @@ class DatabaseSeeder extends Seeder
                 'total_rooms' => $total, 'available_rooms' => $avail,
                 'deposit' => $dep, 'electricity_fee' => $elec, 'water_fee' => $water, 'rules' => $rules,
                 'other_costs' => $elec ? 'Listrik sesuai pemakaian / bulan.' : null,
-                'status' => $status, 'is_verified' => $verified, 'verified_at' => $verified ? now()->subDays(rand(5, 40)) : null,
+                'status' => $status, 'is_verified' => $verified = ($verified || $status === 'active'), 'verified_at' => $verified ? now()->subDays(rand(5, 40)) : null,
             ]);
             $l->facilities()->sync(collect(array_unique($fs))->map(fn ($s) => $fac[$s]->id)->all());
             foreach (range(0, min(2, count($pool) - 1)) as $j) {
@@ -244,6 +244,38 @@ class DatabaseSeeder extends Seeder
                 $payout->update(['status' => 'paid', 'paid_at' => now()->subDays(18), 'reference' => 'TRF-' . strtoupper(substr(md5((string) $payout->id), 0, 8))]);
             }
         }
+
+        // E-voucher: booking yang tanggal check-in-nya sudah lewat contohnya sudah diverifikasi pemilik.
+        foreach (Booking::where('status', 'confirmed')->get() as $confirmed) {
+            if ($confirmed->check_in->lt(now()->subDay())) {
+                $confirmed->update(['checked_in_at' => $confirmed->check_in->copy()->setTime(10, 0)]);
+            }
+        }
+
+        // Rekening pencairan pemilik (owner9 sengaja dikosongkan untuk contoh peringatan).
+        $banks = [['BCA', '8830123401'], ['BRI', '0231010023456'], ['Mandiri', '1430009876543'], ['BNI', '0567891234'], ['Dana', '081234567805'], ['BCA', '8830987612'], ['BRI', '0231010099887'], ['Mandiri', '1430001122334']];
+        foreach (User::where('role', 'owner')->where('email', '!=', 'owner9@kostkita.test')->orderBy('id')->get() as $i => $o) {
+            [$bank, $no] = $banks[$i % count($banks)];
+            $o->update(['bank_name' => $bank, 'bank_account_number' => $no, 'bank_account_name' => strtoupper(preg_replace('/^(Bu|Pak)\s+/', '', $o->name))]);
+        }
+
+        // Chat contoh sebelum booking
+        $chat = function ($listing, $student, array $lines) use ($listings) {
+            $l = $listings[$listing];
+            foreach ($lines as $k => [$who, $text]) {
+                \App\Models\Message::create([
+                    'listing_id' => $l->id, 'student_id' => $student->id,
+                    'sender_id' => $who === 's' ? $student->id : $l->user_id, 'body' => $text,
+                    'read_at' => now()->subMinutes(30), 'created_at' => now()->subHours(3)->addMinutes($k * 7),
+                ]);
+            }
+        };
+        $chat('Kost Melati Telang', $naya, [
+            ['s', 'Halo Bu, kamar yang AC masih kosong? Jarak ke kampus berapa menit ya?'],
+            ['o', 'Halo Naya, masih ada 3 kamar. Jalan kaki sekitar 8 menit ke gerbang UTM.'],
+            ['s', 'Boleh survei dulu hari Sabtu?'],
+            ['o', 'Boleh, Sabtu pagi bisa. Kalau cocok langsung booking lewat aplikasi ya.'],
+        ]);
 
         // Laporan (yang pertama harus tetap laporan Dewi)
         Report::create([

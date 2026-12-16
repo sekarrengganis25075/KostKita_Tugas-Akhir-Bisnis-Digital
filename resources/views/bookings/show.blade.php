@@ -95,7 +95,12 @@
         <div class="voucher">
           <span class="chip chip-mint">E-voucher</span>
           <div class="code">{{ $booking->code }}</div>
-          <div class="muted">Tunjukkan kode ini saat check-in pada <b>{{ $booking->check_in->translatedFormat('l, d F Y') }}</b></div>
+          @if($booking->checked_in_at)
+            <div class="chip chip-mint mt-1"><x-icon name="check" :size="14"/> Sudah check-in {{ $booking->checked_in_at->translatedFormat('d M Y H:i') }}</div>
+          @else
+            <div class="muted">Tunjukkan kode ini ke pemilik saat check-in pada <b>{{ $booking->check_in->translatedFormat('l, d F Y') }}</b>. Pemilik akan memverifikasinya.</div>
+            <button type="button" class="pay-copy mt-1" data-copy="{{ $booking->code }}">Salin kode</button>
+          @endif
           @if($booking->owner_note)<p class="small mt-1 mb-0">Pesan pemilik: “{{ $booking->owner_note }}”</p>@endif
         </div>
       @endif

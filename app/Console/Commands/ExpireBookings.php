@@ -9,7 +9,7 @@ class ExpireBookings extends Command
 {
     protected $signature = 'kostkita:expire-bookings';
 
-    protected $description = 'Kedaluwarsakan booking belum dibayar (>24 jam) dan refund otomatis booking yang tidak direspons pemilik.';
+    protected $description = 'Kedaluwarsakan booking belum dibayar (lewat 15 menit) dan refund otomatis booking yang tidak direspons pemilik.';
 
     public function handle(BookingService $bookings): int
     {

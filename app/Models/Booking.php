@@ -29,7 +29,7 @@ class Booking extends Model
         'code', 'user_id', 'listing_id', 'check_in', 'duration_months', 'monthly_price',
         'dp_amount', 'service_fee', 'total_amount', 'commission_amount', 'payment_method',
         'payment_ref', 'status', 'notes', 'owner_note', 'expires_at', 'paid_at',
-        'responded_at', 'refund_amount', 'refunded_at',
+        'responded_at', 'refund_amount', 'refunded_at', 'checked_in_at',
     ];
 
     protected function casts(): array
@@ -38,6 +38,7 @@ class Booking extends Model
             'check_in'     => 'date',
             'expires_at'   => 'datetime',
             'paid_at'      => 'datetime',
+            'checked_in_at' => 'datetime',
             'responded_at' => 'datetime',
             'refunded_at'  => 'datetime',
         ];

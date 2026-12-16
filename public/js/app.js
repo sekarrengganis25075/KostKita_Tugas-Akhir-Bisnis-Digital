@@ -228,3 +228,23 @@
   setInterval(tick, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 })();
+
+// Tombol Back/Forward: jangan tampilkan halaman lama dari cache browser (mis. setelah logout).
+window.addEventListener('pageshow', function (e) {
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (e.persisted || (nav && nav.type === 'back_forward')) { location.reload(); }
+});
+
+// Chat: scroll ke pesan terbaru + polling pesan baru.
+(function () {
+  var box = document.getElementById('chat-box'); if (!box) return;
+  box.scrollTop = box.scrollHeight;
+  var count = parseInt(box.getAttribute('data-count') || '0', 10);
+  setInterval(function () {
+    if (document.hidden) return;
+    fetch(box.getAttribute('data-poll'), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.count !== count) { count = d.count; box.innerHTML = d.html; box.scrollTop = box.scrollHeight; } })
+      .catch(function () {});
+  }, 5000);
+})();

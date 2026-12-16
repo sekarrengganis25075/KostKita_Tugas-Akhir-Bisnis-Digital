@@ -56,8 +56,11 @@ class AuthTest extends FeatureTestCase
         }
         $this->assertGuest();
 
-        $this->post('/masuk', ['email' => 'naya@kostkita.test', 'password' => 'password123']);
-        $this->assertStringContainsString('Terlalu banyak', session('errors')->first('email'));
+        $res = $this->post('/masuk', ['email' => 'naya@kostkita.test', 'password' => 'password123']);
+        $res->assertSessionHasErrors('email');
+        $errors = session('errors');
+        $message = is_array($errors) ? ($errors['default']['email'][0] ?? '') : $errors->first('email');
+        $this->assertStringContainsString('Terlalu banyak', $message);
         $this->assertGuest();
     }
 

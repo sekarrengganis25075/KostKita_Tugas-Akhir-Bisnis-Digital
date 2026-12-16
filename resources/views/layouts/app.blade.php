@@ -27,6 +27,7 @@
         <a href="{{ route('favorites.index') }}" class="{{ request()->routeIs('favorites.*') ? 'active' : '' }}">Favorit</a>
         <a href="{{ route('bookings.index') }}" class="{{ request()->routeIs('bookings.*') ? 'active' : '' }}">Booking Saya</a>
       @endif
+      @if($u && ($u->isStudent() || $u->isOwner()))<a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}">Pesan</a>@endif
       @if($u && $u->isOwner())<a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.*') ? 'active' : '' }}">Dashboard Pemilik</a>@endif
       @if($u && $u->isAdmin())<a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">Panel Admin</a>@endif
       @if(! $u || $u->isOwner())<a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Untuk Pemilik Kost</a>@endif

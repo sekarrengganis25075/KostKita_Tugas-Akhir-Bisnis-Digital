@@ -602,3 +602,10 @@ body{overflow-x:clip}
   .hero h1{overflow-wrap:anywhere}
 }
 html{overflow-x:clip}
+
+/* Chat */
+.chat-box{max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;background:#FBFAFF}
+.bubble-row{display:flex}.bubble-row.me{justify-content:flex-end}
+.bubble{max-width:80%;padding:.6rem .9rem;border-radius:16px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+.bubble-row.me .bubble{background:#E9E3FF;border-color:#D5CBFF}
+.bubble small{display:block;font-size:.7rem;color:var(--muted,#8a8aa0);margin-top:.2rem}

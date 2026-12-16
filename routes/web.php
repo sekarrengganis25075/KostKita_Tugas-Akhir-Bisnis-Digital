@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -66,6 +67,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
+// ---------- Chat (mahasiswa & pemilik) ----------
+Route::middleware(['auth', 'role:student,owner'])->group(function () {
+    Route::get('/pesan', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/kost/{listing}/tanya', [ChatController::class, 'start'])->name('chat.start');
+    Route::get('/pesan/{listing}/{student}', [ChatController::class, 'show'])->whereNumber('student')->name('chat.show');
+    Route::post('/pesan/{listing}/{student}', [ChatController::class, 'store'])->whereNumber('student')->middleware('throttle:20,1')->name('chat.store');
+    Route::get('/pesan/{listing}/{student}/poll', [ChatController::class, 'poll'])->whereNumber('student')->middleware('throttle:60,1')->name('chat.poll');
+});
+
 // ---------- Mahasiswa ----------
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/favorit', [FavoriteController::class, 'index'])->name('favorites.index');
@@ -96,6 +106,7 @@ Route::prefix('pemilik')->name('owner.')->middleware(['auth', 'role:owner'])->gr
 
     Route::get('/booking', [Owner\BookingController::class, 'index'])->name('bookings.index');
     Route::post('/booking/{booking}/konfirmasi', [Owner\BookingController::class, 'confirm'])->name('bookings.confirm');
+    Route::post('/booking/{booking}/checkin', [Owner\BookingController::class, 'checkIn'])->name('bookings.checkin');
     Route::post('/booking/{booking}/tolak', [Owner\BookingController::class, 'reject'])->name('bookings.reject');
 
     Route::get('/pencairan', [Owner\PayoutController::class, 'index'])->name('payouts.index');

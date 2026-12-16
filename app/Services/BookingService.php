@@ -63,7 +63,7 @@ class BookingService
             'payment_ref'       => $this->makePaymentRef($data['payment_method']),
             'status'            => 'pending_payment',
             'notes'             => $data['notes'] ?? null,
-            'expires_at'        => now()->addHours((int) config('kostkita.payment_expiry_hours')),
+            'expires_at'        => now()->addMinutes((int) config('kostkita.payment_expiry_minutes')),
         ]);
     }
 
@@ -96,6 +96,32 @@ class BookingService
 
             return true;
         });
+    }
+
+    /** Pemilik memverifikasi e-voucher saat mahasiswa tiba. */
+    public function checkIn(Booking $booking, string $code): void
+    {
+        if ($booking->status !== 'confirmed') {
+            throw new DomainException('Hanya booking yang sudah dikonfirmasi yang bisa check-in.');
+        }
+        if ($booking->checked_in_at) {
+            throw new DomainException('Booking ini sudah check-in.');
+        }
+        if (strtoupper(trim($code)) !== strtoupper($booking->code)) {
+            throw new DomainException('Kode e-voucher tidak cocok. Minta mahasiswa menunjukkan kode di halaman booking-nya.');
+        }
+        if ($booking->check_in->isFuture() && ! $booking->check_in->isToday()) {
+            throw new DomainException('Check-in baru bisa diverifikasi mulai '.$booking->check_in->translatedFormat('d F Y').'.');
+        }
+
+        $booking->update(['checked_in_at' => now()]);
+
+        $booking->student->notify(new GeneralNotice(
+            'Check-in berhasil ✅',
+            "Selamat datang di {$booking->listing->name}! Setelah menginap kamu bisa memberi ulasan.",
+            route('bookings.show', $booking),
+            'mint'
+        ));
     }
 
     public function confirm(Booking $booking, ?string $note = null): void
